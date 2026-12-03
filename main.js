@@ -95,7 +95,7 @@ function updateThemeIcons() {
     });
 
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.setAttribute('content', isDark ? '#08080a' : '#ffffff');
+    if (themeColor) themeColor.setAttribute('content', isDark ? '#171913' : '#f3f1e8');
 }
 
 // 2. Spotlight Search / Command Palette (Cmd+K / Ctrl+K)

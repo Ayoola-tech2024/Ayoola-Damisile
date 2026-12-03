@@ -310,52 +310,18 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS -->
     <link rel="stylesheet" href="resources/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
-            overflow-x: hidden;
-        }
-        .dark body {
-            background-color: #08080a;
-            color: #f4f4f5;
-        }
-        .light body {
-            background-color: #ffffff;
-            color: #0f172a;
-        }
-        .bento-card {
-            transition: all 0.3s ease;
-        }
-        .dark .bento-card {
-            background: #101014;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .dark .bento-card:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-        }
-        .light .bento-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-        }
-        .light .bento-card:hover {
-            border-color: #cbd5e1;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
-        }
-    </style>
-    <meta name="theme-color" content="#08080a">
+    <meta name="theme-color" content="#f4f2e9">
 </head>
-<body class="antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-black">
+<body class="portfolio-home antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-black">
 
     <!-- Header Navigation -->
-    <header class="fixed top-0 left-0 right-0 z-40 dark:bg-[#08080a]/90 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 border-zinc-200 transition-colors">
+    <header class="site-header fixed top-0 left-0 right-0 z-40 dark:bg-[#08080a]/90 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 border-zinc-200 transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <a href="#home" class="font-bold tracking-tight text-lg dark:text-white text-zinc-900 hover:opacity-80 transition-opacity flex items-center gap-2 min-w-0">
                 <span class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white dark:text-black text-white font-mono font-bold text-xs flex items-center justify-center">AD</span>
@@ -377,12 +343,12 @@
 
             <div class="flex items-center gap-2 sm:gap-3">
                 <!-- Theme Switcher -->
-                <button class="theme-toggle-btn w-9 h-9 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 flex items-center justify-center transition-all hover:scale-105" title="Toggle Light/Dark Theme">
+                <button class="theme-toggle-btn w-9 h-9 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 flex items-center justify-center transition-all hover:scale-105" title="Toggle Light/Dark Theme" aria-label="Toggle color theme">
                     <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
                 </button>
 
                 <!-- Search Command Trigger -->
-                <button class="cmd-palette-trigger hidden sm:flex px-3 py-1.5 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-400 text-zinc-600 dark:hover:text-white hover:text-zinc-900 transition-all items-center gap-2">
+                <button class="cmd-palette-trigger hidden sm:flex px-3 py-1.5 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-400 text-zinc-600 dark:hover:text-white hover:text-zinc-900 transition-all items-center gap-2" aria-label="Search this portfolio">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <span>Search</span>
                     <kbd class="px-1.5 py-0.5 rounded dark:bg-zinc-800 bg-zinc-200 text-[10px] dark:text-zinc-300 text-zinc-700">⌘K</kbd>
@@ -396,8 +362,9 @@
                 </a>
             </div>
 
-            <button id="mobile-menu-btn" class="lg:hidden dark:text-zinc-400 text-zinc-600 p-2 shrink-0">
+            <button id="mobile-menu-btn" class="lg:hidden dark:text-zinc-400 text-zinc-600 p-2 shrink-0" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-menu">
                 <i class="fa-solid fa-bars"></i>
+                <span class="menu-label">Menu</span>
             </button>
         </div>
 
@@ -469,7 +436,7 @@
                 <i class="fa-solid fa-bolt text-amber-500"></i> Quick Mobile Touch Actions
             </h3>
             <div class="flex items-center gap-2">
-                <button class="theme-toggle-btn p-1.5 rounded-lg dark:bg-zinc-800 bg-zinc-100 text-xs">
+                <button class="theme-toggle-btn p-1.5 rounded-lg dark:bg-zinc-800 bg-zinc-100 text-xs" aria-label="Toggle color theme">
                     <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
                 </button>
                 <button onclick="closeMobileSheet()" class="text-zinc-500 p-1 text-xs">
@@ -511,90 +478,44 @@
             <i class="fa-solid fa-bolt text-amber-500"></i>
             <span>Quick Actions</span>
         </button>
-        <button class="theme-toggle-btn w-10 h-10 rounded-full dark:bg-zinc-900 bg-white border dark:border-zinc-800 border-zinc-300 flex items-center justify-center shadow-lg" title="Toggle Theme">
+        <button class="theme-toggle-btn w-10 h-10 rounded-full dark:bg-zinc-900 bg-white border dark:border-zinc-800 border-zinc-300 flex items-center justify-center shadow-lg" title="Toggle Theme" aria-label="Toggle color theme">
             <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
         </button>
     </div>
 
     <!-- MAIN PAGE CONTAINER -->
-    <main id="home" class="pt-28 pb-24 md:pb-20 px-4 sm:px-6 max-w-6xl mx-auto space-y-16">
+    <main id="home" class="portfolio-main pt-28 pb-24 md:pb-20 px-4 sm:px-6 max-w-6xl mx-auto space-y-16">
         
-        <!-- COMPREHENSIVE HERO SECTION WITH FEATURED PROFILE PHOTO -->
-        <section class="grid lg:grid-cols-12 gap-8 items-stretch">
+        <section class="hero-grid grid lg:grid-cols-12 gap-8 items-stretch" aria-labelledby="hero-title">
             
-            <!-- Left Hero Content (7-col) -->
-            <div class="lg:col-span-7 bento-card p-8 sm:p-10 flex flex-col justify-between space-y-6">
-                <div class="space-y-4">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-300 text-zinc-700">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Software engineer and classical pianist
-                    </div>
-
-                    <h1 class="text-4xl sm:text-6xl font-extrabold dark:text-white text-zinc-900 tracking-tight leading-tight">
-                        Ayoola Damisile
-                    </h1>
-
-                    <p class="text-lg sm:text-xl dark:text-zinc-300 text-zinc-700 font-normal leading-relaxed">
-                        Full-stack software engineer, open-source author, and Business Information Technology scholar at the Federal University of Technology Akure (FUTA).
-                    </p>
-
-                    <p class="dark:text-zinc-400 text-zinc-600 text-sm leading-relaxed max-w-2xl">
-                        I specialize in building production web applications, zero-dependency cryptographic CLI tools, and real-time computer vision attendance systems. Author of published npm security packages <a href="https://www.npmjs.com/package/fixmcp" target="_blank" rel="noopener noreferrer" class="dark:text-white text-zinc-900 font-mono underline font-medium">fixmcp</a> and <a href="https://www.npmjs.com/package/@damisile_ayoola/envvault" target="_blank" rel="noopener noreferrer" class="dark:text-white text-zinc-900 font-mono underline font-medium">@damisile_ayoola/envvault</a>.
-                    </p>
+            <div class="hero-copy lg:col-span-7 bento-card p-8 sm:p-10 flex flex-col justify-between">
+                <div class="hero-intro">
+                    <p class="hero-eyebrow"><span></span> Akure, Nigeria <i></i> Software / sound / systems</p>
+                    <h1 id="hero-title">I’m Ayoola.<br><em>I make things</em><br>for the web.</h1>
+                    <p class="hero-lede">Software engineer, open-source maker, and classical pianist. I’m studying Business Information Technology at FUTA and building tools people can put to work.</p>
+                    <p class="hero-detail">From <a href="https://www.npmjs.com/package/fixmcp" target="_blank" rel="noopener noreferrer">fixmcp</a> and <a href="https://www.npmjs.com/package/@damisile_ayoola/envvault" target="_blank" rel="noopener noreferrer">envvault</a> to a biometric attendance system, my work tends to start with a real problem and stay close to the details.</p>
                 </div>
 
-                <!-- Executable CLI Command Snippet Boxes -->
-                <div class="grid sm:grid-cols-2 gap-3 font-mono text-xs">
-                    <div class="dark:bg-zinc-950 bg-zinc-100 p-3 rounded-lg border dark:border-zinc-800 border-zinc-300 flex items-center justify-between gap-2 min-w-0">
-                        <span class="dark:text-zinc-300 text-zinc-800 break-all">$ npx fixmcp</span>
-                        <button onclick="copyToClipboard('npx fixmcp', this)" class="dark:text-zinc-400 text-zinc-600 dark:hover:text-white hover:text-zinc-900"><i class="fa-regular fa-copy"></i></button>
-                    </div>
-                    <div class="dark:bg-zinc-950 bg-zinc-100 p-3 rounded-lg border dark:border-zinc-800 border-zinc-300 flex items-center justify-between gap-2 min-w-0">
-                        <span class="dark:text-zinc-300 text-zinc-800 break-all">$ npx @damisile_ayoola/envvault</span>
-                        <button onclick="copyToClipboard('npx @damisile_ayoola/envvault', this)" class="dark:text-zinc-400 text-zinc-600 dark:hover:text-white hover:text-zinc-900"><i class="fa-regular fa-copy"></i></button>
-                    </div>
+                <div class="hero-actions">
+                    <a href="/projects" class="hero-primary">See selected work <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                    <a href="#contact" class="hero-secondary">Get in touch <span aria-hidden="true">↗</span></a>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-4 pt-2 text-sm font-medium">
-                    <a href="/projects" class="px-5 py-2.5 rounded-lg dark:bg-white bg-zinc-900 dark:text-black text-white font-semibold dark:hover:bg-zinc-200 hover:bg-zinc-800 transition-colors flex items-center gap-2">
-                        <i class="fa-solid fa-cubes"></i> Browse Projects Catalog
-                    </a>
-                    <a href="#open-source" class="px-5 py-2.5 rounded-lg dark:bg-zinc-900 bg-white border dark:border-zinc-800 border-zinc-300 dark:text-zinc-200 text-zinc-800 transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-box"></i> Open Source Tools
-                    </a>
-                    <a href="https://wa.me/2348169787869" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-lg dark:bg-zinc-900 bg-white border dark:border-zinc-800 border-zinc-300 dark:text-zinc-200 text-zinc-800 transition-all flex items-center gap-2">
-                        <i class="fa-brands fa-whatsapp text-emerald-500"></i> WhatsApp Chat
-                    </a>
+                <div class="hero-footnote">
+                    <span>Currently balancing</span>
+                    <span>shipping software <i>+</i> studying <i>+</i> piano practice</span>
                 </div>
             </div>
 
-            <!-- Right Featured Profile Photo Card (5-col) -->
-            <div class="lg:col-span-5 bento-card p-6 sm:p-8 flex flex-col justify-between space-y-6">
-                <div class="space-y-4">
-                    <!-- Profile Portrait Image -->
-                    <div class="relative rounded-2xl overflow-hidden border dark:border-zinc-800 border-zinc-300 shadow-xl group">
-                        <img src="resources/ayoola-damisile-recent-portrait.jpg" alt="Ayoola Damisile - Full-Stack Software Engineer & Classical Pianist" class="w-full h-72 object-cover object-top transition-transform duration-500 group-hover:scale-105" decoding="async" fetchpriority="high">
-                        <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/75 backdrop-blur-md border border-white/10 text-white text-xs font-mono space-y-1">
-                            <span class="font-bold text-amber-400 block">Ayoola Damisile Ayooluwa</span>
-                            <span class="text-[11px] text-zinc-300 block">FUTA BIT Scholar • Software Engineer</span>
-                        </div>
-                    </div>
-
-                    <div class="space-y-2.5 text-xs font-mono dark:text-zinc-300 text-zinc-700 border-t dark:border-zinc-800/80 border-zinc-200 pt-3">
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-building-columns text-zinc-500"></i> FUTA BIT Scholar</div>
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-box text-zinc-500"></i> 2 Published npm Packages</div>
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-zinc-500"></i> AES-256 Cryptography</div>
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-eye text-zinc-500"></i> MediaPipe 3D Biometrics</div>
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-music text-zinc-500"></i> Classical Pianist</div>
-                    </div>
+            <figure class="hero-visual lg:col-span-5 bento-card">
+                <div class="hero-photo">
+                    <img src="resources/ayoola-damisile-recent-portrait.jpg" alt="Ayoola Damisile, software engineer and classical pianist" decoding="async" fetchpriority="high">
                 </div>
-
-                <div class="pt-2">
-                    <a href="/music" class="w-full py-2.5 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-300 text-zinc-700 flex items-center justify-center gap-2 hover:underline">
-                        <i class="fa-solid fa-music text-purple-400"></i> Music Showcase & Lessons →
-                    </a>
-                </div>
-            </div>
+                <figcaption class="hero-caption">
+                    <span><strong>Ayoola Damisile</strong><small>Engineer by day. Pianist whenever.</small></span>
+                    <a href="/music" aria-label="Explore Ayoola's music and piano work"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
+                </figcaption>
+            </figure>
 
         </section>
 
