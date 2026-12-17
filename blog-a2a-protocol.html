@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inside the Agent-to-Agent (A2A) Protocol — Ayoola Damisile</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="resources/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="resources/favicon-16x16.png">
+    <link rel="icon" type="image/png" href="resources/favicon.png">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="resources/apple-touch-icon.png">
+    <meta name="description" content="Every AI coding agent runs on MCP servers — and one invisible config bug kept killing mine at boot. How I found it and built fixmcp, a doctor that diagnoses MCP setups with real JSON-RPC handshakes.">
+    <link rel="canonical" href="https://www.damisile.name.ng/blog-a2a-protocol">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.damisile.name.ng/blog-a2a-protocol">
+    <meta property="og:title" content="How npx @latest Was Silently Killing My MCP Servers">
+    <meta property="og:description" content="One invisible config bug kept killing my AI agents at boot. How I found it and built fixmcp, a doctor for MCP server configurations.">
+    <meta property="og:image" content="https://www.damisile.name.ng/cover%20images/fixmcp-linkedin.png">
+    <meta property="article:published_time" content="2026-10-13">
+    <meta property="article:author" content="Ayoola Damisile">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- BlogPosting schema: feeds Google Creator Profile + Knowledge Graph -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "@id": "https://www.damisile.name.ng/blog-a2a-protocol",
+      "mainEntityOfPage": "https://www.damisile.name.ng/blog-a2a-protocol",
+      "headline": "How npx @latest Was Silently Killing My MCP Servers",
+      "description": "One invisible config bug kept killing my AI agents at boot. How I found it and built fixmcp, a doctor for MCP server configurations.",
+      "image": "https://www.damisile.name.ng/cover%20images/fixmcp-linkedin.png",
+      "datePublished": "2026-10-13",
+      "dateModified": "2026-10-26T12:00:00+01:00",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "@id": "https://www.damisile.name.ng/#person",
+        "name": "Ayoola Damisile",
+        "url": "https://www.damisile.name.ng/",
+        "sameAs": [
+          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
+          "https://www.wikidata.org/wiki/Q141703795"
+        ]
+      },
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://www.damisile.name.ng/#person",
+        "name": "Ayoola Damisile",
+        "url": "https://www.damisile.name.ng/",
+        "sameAs": [
+          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
+          "https://www.wikidata.org/wiki/Q141703795"
+        ]
+      }
+    }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="resources/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+        .dark body {
+            background-color: #08080a;
+            color: #f4f4f5;
+        }
+        .light body {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        .bento-card {
+            transition: all 0.3s ease;
+        }
+        .dark .bento-card {
+            background: #101014;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .bento-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+        }
+        .article-body p {
+            margin: 1rem 0;
+            line-height: 1.75;
+        }
+        .article-body h2 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin: 2rem 0 0.5rem;
+            letter-spacing: -0.01em;
+        }
+        .article-body code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.375rem;
+            word-break: break-word;
+        }
+        .dark .article-body code {
+            background: #27272a;
+        }
+        .light .article-body code {
+            background: #f1f5f9;
+        }
+    </style>
+    <meta name="theme-color" content="#08080a">
+
+    <script type="application/ld+json">
+    {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://www.damisile.name.ng/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Essays",
+      "item": "https://www.damisile.name.ng/blog"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "How npx @latest Was Silently Killing My MCP Servers",
+      "item": "https://www.damisile.name.ng/blog-a2a-protocol"
+    }
+  ]
+}
+    </script>
+</head>
+<body class="antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-black">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 dark:bg-[#08080a]/90 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 border-zinc-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="font-bold tracking-tight text-lg dark:text-white text-zinc-900 hover:opacity-80 transition-opacity flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white dark:text-black text-white font-mono font-bold text-xs flex items-center justify-center">AD</span>
+                <span class="hidden sm:inline">Ayoola Damisile</span>
+                <span class="sm:hidden">Ayoola</span>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium dark:text-zinc-400 text-zinc-600">
+                <a href="/#home" class="hover:underline">Home</a>
+                <a href="/#open-source" class="hover:underline">Open Source</a>
+                <a href="/projects" class="hover:underline">Projects Catalog</a>
+                <a href="/blog" class="dark:text-white text-zinc-900 font-semibold">Blog</a>
+                <a href="/music" class="hover:underline">Music & Training</a>
+                <a href="/#contact" class="hover:underline">Contact</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button class="theme-toggle-btn w-9 h-9 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 flex items-center justify-center transition-all" title="Toggle Theme">
+                    <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
+                </button>
+                <a href="https://github.com/Ayoola-tech2024" target="_blank" rel="noopener noreferrer" class="dark:text-zinc-400 text-zinc-600 text-lg p-1">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+            </div>
+
+            <button id="mobile-menu-btn" class="lg:hidden dark:text-zinc-400 text-zinc-600 p-2 shrink-0">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden dark:bg-[#08080a] bg-white border-b dark:border-zinc-800 border-zinc-200 px-6 py-4 space-y-3 text-sm dark:text-zinc-300 text-zinc-700">
+            <a href="/#home" class="block">Home</a>
+            <a href="/#open-source" class="block">Open Source</a>
+            <a href="/projects" class="block">Projects Catalog</a>
+            <a href="/blog" class="block font-semibold">Blog</a>
+            <a href="/music" class="block">Music & Training</a>
+            <a href="/#contact" class="block">Contact</a>
+        </div>
+    </header>
+
+        <!-- ARTICLE -->
+    <main class="pt-28 pb-20 px-4 sm:px-6 max-w-3xl mx-auto">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono dark:text-zinc-400 text-zinc-600 mb-6 flex-wrap">
+            <i class="fa-solid fa-folder-tree text-amber-500 text-[11px]"></i>
+            <a href="/" class="hover:underline dark:text-zinc-400 text-zinc-500">Home</a> <span class="text-zinc-600 dark:text-zinc-500">/</span> <a href="/blog" class="hover:underline dark:text-zinc-400 text-zinc-500">Essays</a> <span class="text-zinc-600 dark:text-zinc-500">/</span> <span class="dark:text-zinc-200 text-zinc-900 font-medium truncate max-w-xs" aria-current="page">Inside the Agent-to-Agent (A2A) Protocol</span>
+        </nav>
+        <a href="/blog" class="text-xs font-mono dark:text-zinc-400 text-zinc-600 hover:underline">← All essays</a>
+
+        <div class="mt-4 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-300 text-zinc-700">
+                <i class="fa-solid fa-network-wired text-emerald-500"></i> A2A · Multi-Agent · Protocols
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold dark:text-white text-zinc-900 tracking-tight leading-tight">
+                Inside the Agent-to-Agent (A2A) Protocol: How Agents Actually Talk, Delegate, and Fail
+            </h1>
+
+            <p class="text-sm font-mono dark:text-zinc-400 text-zinc-600">
+                By <a href="/" class="underline">Ayoola Damisile</a> · Software engineer and classical pianist · 17 Dec 2026 · 5 min read
+            </p>
+        </div>
+
+        <article class="article-body dark:text-zinc-300 text-zinc-700 text-base mt-6 break-words">
+            <p>Everyone talks about MCP (Model Context Protocol) for connecting an AI agent to tools and databases. But what happens when one autonomous agent needs to discover another agent, delegate a long-running task, and get results back across a network boundary? That is where the <strong>Agent-to-Agent (A2A) protocol</strong> comes in.</p>
+
+            <h2>1. MCP vs. A2A</h2>
+            <p>MCP is vertical: an agent calling a tool or reading a resource. A2A is horizontal: peer-to-peer coordination between agents that may run in different runtimes, frameworks, or organizations. Instead of hardcoding custom REST endpoints for every agent pair, A2A standardizes capability discovery and task lifecycles.</p>
+
+            <h2>2. The Core Primitives</h2>
+            <p>In practice, A2A revolves around four building blocks: <strong>Agent Cards</strong> (<code>.well-known/agent.json</code>) for advertising skills and auth requirements, <strong>Tasks</strong> for stateful multi-turn execution, <strong>Artifacts</strong> for structured outputs, and <strong>Push Notifications / Webhooks</strong> for async updates.</p>
+
+            <h2>3. Where Real Implementations Break</h2>
+            <p>Working on both <a href="https://github.com/a2aproject/a2a-js/pull/868" target="_blank" rel="noopener noreferrer" class="underline"><code>a2aproject/a2a-js#868</code></a> and local agent bridging (<a href="https://github.com/Ayoola-tech2024/callagent" target="_blank" rel="noopener noreferrer" class="underline"><code>callagent</code></a>), two failure modes stand out:</p>
+            <p><strong>Hanging webhook sockets:</strong> In <code>DefaultPushNotificationSender</code>, firing a webhook without consuming or canceling the response body leaves underlying HTTP sockets open under load. Even when you don't care about the receiver's response body, you have to drain or cancel it cleanly.</p>
+            <p><strong>Context &amp; handoff drift:</strong> When bridging desktop agents (Cursor, Claude, Antigravity) with CLI agents, the hardest part isn't transport—it's keeping task state, working directories, and completion criteria unambiguous across boundaries.</p>
+
+            <h2>The Takeaway</h2>
+            <p>A2A is quickly becoming the HTTP of multi-agent systems. The teams that win with it won't just wire up Agent Cards—they'll get socket hygiene, idempotent webhooks, and clear task boundaries right from day one.</p>
+        </article>
+    </main>
+    <!-- FOOTER -->
+    <footer class="border-t dark:border-zinc-800/80 border-zinc-200 py-8 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+            <div>© 2026 Ayoola Damisile. All rights reserved.</div>
+            <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+                <a href="/blog" class="hover:underline">Blog</a>
+                <a href="https://github.com/Ayoola-tech2024" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
+                <a href="https://www.linkedin.com/in/damisile-ayoola-096a7b382" target="_blank" rel="noopener noreferrer" class="hover:underline">LinkedIn</a>
+                <a href="/#contact" class="hover:underline">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script src="js/blog-tts.js" defer></script>
+</body>
+</html>
