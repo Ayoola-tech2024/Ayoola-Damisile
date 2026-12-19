@@ -172,18 +172,18 @@
 
                 <div class="space-y-6">
             <!-- Featured Latest Post -->
-            <a href="/blog-invisible-dom-trap-w3c" class="bento-card rounded-2xl overflow-hidden flex flex-col md:flex-row group">
+            <a href="/blog-stateless-mcp-linktrail" class="bento-card rounded-2xl overflow-hidden flex flex-col md:flex-row group">
                 <div class="md:w-1/2 h-56 md:h-auto bg-zinc-900 overflow-hidden relative">
-                    <img src="cover images/ghost-worker-mcp.jpg" alt="The Invisible DOM Trap cover" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" decoding="async" fetchpriority="high">
+                    <img src="cover images/stateless-mcp-linktrail.jpg" alt="Stateless MCP 2026-07-28 architecture and LinkTrail API handler" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" decoding="async" fetchpriority="high">
                 </div>
                 <div class="md:w-1/2 p-6 sm:p-8 flex flex-col justify-between space-y-3">
                     <div class="space-y-2">
-                        <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-rose-400 font-semibold uppercase tracking-wider">
-                            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
-                            New Essay · 27 Nov 2026
+                        <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-cyan-400 font-semibold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full animate-pulse" style="background-color:#22d3ee;"></span>
+                            New Essay · 19 Dec 2026
                         </div>
-                        <h2 class="text-xl sm:text-2xl font-bold dark:text-white text-zinc-900 leading-snug">The Invisible DOM Trap: Why Browser-Automating Agents Bypass Human Approvals</h2>
-                        <p class="dark:text-zinc-400 text-zinc-600 text-sm leading-relaxed">How adversarial web pages exploit visual-semantic misalignment to hijack agentic click streams, and the architecture behind our official W3C WebNN security finding (Issue #288).</p>
+                        <h2 class="text-xl sm:text-2xl font-bold dark:text-white text-zinc-900 leading-snug">Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail</h2>
+                        <p class="dark:text-zinc-400 text-zinc-600 text-sm leading-relaxed">What actually changed in the 2026-07-28 stateless MCP spec, plus real production code and honest rough edges from LinkTrail's zero-dependency /api/mcp server on Next.js and Neon.</p>
                     </div>
                     <div class="pt-2">
                         <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline flex items-center gap-1">Read essay →</span>
@@ -192,6 +192,81 @@
             </a>
 
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- ServiceNow AI Platform CVE-2026-138442 -->
+                <a href="/blog-servicenow-ai-platform-cve-2026-138442" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div class="h-44 bg-zinc-900 overflow-hidden relative">
+                        <img src="cover images/servicenow-ai-platform-flaw.jpg" alt="ServiceNow AI Platform critical security vulnerability CVE-2026-138442" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between flex-1 space-y-3">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-rose-400 font-semibold uppercase tracking-wider">Security · 19 Dec 2026 · 6 min</div>
+                            <h3 class="text-lg font-bold dark:text-white text-zinc-900 group-hover:text-cyan-400 transition-colors leading-snug">How One Unsafe Reflection Bug in ServiceNow AI Platform Opens the Whole Instance</h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-xs leading-relaxed">Architectural breakdown of CVE-2026-138442 (CVSS v4.0 9.3, CWE-470) in the ServiceNow AI Platform, the exploitation statement mismatch between CNA and KB3241765, and what defenders should lock down first.</p>
+                        </div>
+                        <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline">Read essay →</span>
+                    </div>
+                </a>
+
+                <!-- Citrix NetScaler AI Agent CVE-2026-141110 -->
+                <a href="/blog-citrix-netscaler-ai-agent-cve-2026-141110" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div class="h-44 bg-zinc-900 overflow-hidden relative">
+                        <img src="cover images/citrix-netscaler-ai-agent.jpg" alt="Suspected AI agent exploiting CVE-2026-141110 in Citrix NetScaler SVM" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between flex-1 space-y-3">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-cyan-400 font-semibold uppercase tracking-wider">Agentic Security · 19 Dec 2026 · 6 min</div>
+                            <h3 class="text-lg font-bold dark:text-white text-zinc-900 group-hover:text-cyan-400 transition-colors leading-snug">6 Hours, 3 IPs, and a Public PoC: Lessons from the Suspected AI Agent Attack on NetScaler</h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-xs leading-relaxed">A breakdown of CVE-2026-141110 (CVSS v4.0 9.4) in Citrix NetScaler SVM, the Defused Cyber decoy report of a 6-hour rotating attack, what is confirmed vs unconfirmed, and why IP rate limits miss slow agentic attackers.</p>
+                        </div>
+                        <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline">Read essay →</span>
+                    </div>
+                </a>
+
+                <!-- Docker Sandboxes Key Leak CVE-2026-136998 -->
+                <a href="/blog-docker-sandboxes-key-leak-cve-2026-136998" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div class="h-44 bg-zinc-900 overflow-hidden relative">
+                        <img src="cover images/docker-sandboxes-key-leak.jpg" alt="Docker Sandboxes architecture illustration showing isolated microVM and credential proxy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between flex-1 space-y-3">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-amber-400 font-semibold uppercase tracking-wider">AI Coding Security · 19 Dec 2026 · 6 min</div>
+                            <h3 class="text-lg font-bold dark:text-white text-zinc-900 group-hover:text-cyan-400 transition-colors leading-snug">Why Approving API Keys by Service Name Broke Docker Sandboxes (CVE-2026-136998)</h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-xs leading-relaxed">How CVE-2026-136998 let third-party agent kits leak Anthropic, OpenAI, and GitHub keys through Docker Sandboxes, what v0.55.0 actually fixed, and what remains open.</p>
+                        </div>
+                        <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline">Read essay →</span>
+                    </div>
+                </a>
+
+                <!-- Post-Quantum Encryption Dec 2026 -->
+                <a href="/blog-post-quantum-encryption-dec-2026" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div class="h-44 bg-zinc-900 overflow-hidden relative">
+                        <img src="cover images/post-quantum-encryption-dec-2026.jpg" alt="Post-quantum cryptography announcement artwork" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between flex-1 space-y-3">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-cyan-400 font-semibold uppercase tracking-wider">Cryptography · 19 Dec 2026 · 6 min</div>
+                            <h3 class="text-lg font-bold dark:text-white text-zinc-900 group-hover:text-cyan-400 transition-colors leading-snug">What Builders Should Actually Change After the December 2026 Post-Quantum Warning</h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-xs leading-relaxed">A plain-English engineering guide separating the Dec 2 and Dec 5, 2026 post-quantum cryptography statements, what stays safe, the March 15, 2027 deadline, and what to ship now.</p>
+                        </div>
+                        <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline">Read essay →</span>
+                    </div>
+                </a>
+
+                <!-- Invisible DOM Trap W3C -->
+                <a href="/blog-invisible-dom-trap-w3c" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
+                    <div class="h-44 bg-zinc-900 overflow-hidden relative">
+                        <img src="cover images/ghost-worker-mcp.jpg" alt="The Invisible DOM Trap cover" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" decoding="async">
+                    </div>
+                    <div class="p-6 flex flex-col justify-between flex-1 space-y-3">
+                        <div class="space-y-2">
+                            <div class="text-[11px] font-mono text-rose-400 font-semibold uppercase tracking-wider">27 Nov 2026 · W3C WebNN</div>
+                            <h3 class="text-lg font-bold dark:text-white text-zinc-900 group-hover:text-cyan-400 transition-colors leading-snug">The Invisible DOM Trap: Why Browser-Automating Agents Bypass Human Approvals</h3>
+                            <p class="dark:text-zinc-400 text-zinc-600 text-xs leading-relaxed">How adversarial web pages exploit visual-semantic misalignment to hijack agentic click streams, and the architecture behind our official W3C WebNN security finding (Issue #288).</p>
+                        </div>
+                        <span class="text-xs font-mono font-semibold dark:text-white text-zinc-900 underline">Read essay →</span>
+                    </div>
+                </a>
+
                 <!-- Ghost Worker MCP -->
                 <a href="/blog-ghost-worker-mcp" class="bento-card rounded-2xl overflow-hidden flex flex-col group">
                     <div class="h-44 bg-zinc-900 overflow-hidden relative">
