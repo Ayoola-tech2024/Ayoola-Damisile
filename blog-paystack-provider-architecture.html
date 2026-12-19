@@ -9,49 +9,41 @@
     <link rel="icon" type="image/png" href="resources/favicon.png">
     <link rel="shortcut icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="resources/apple-touch-icon.png">
-    <meta name="description" content="Every AI coding agent runs on MCP servers — and one invisible config bug kept killing mine at boot. How I found it and built fixmcp, a doctor that diagnoses MCP setups with real JSON-RPC handshakes.">
+    <meta name="description" content="Lessons from building 7,800+ lines of production TypeScript across 43 commits for InsForge PR #1965: raw-body HMAC SHA-512 verification, idempotent webhooks, refunds, and transfers.">
     <link rel="canonical" href="https://www.damisile.name.ng/blog-paystack-provider-architecture">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://www.damisile.name.ng/blog-paystack-provider-architecture">
-    <meta property="og:title" content="How npx @latest Was Silently Killing My MCP Servers">
-    <meta property="og:description" content="One invisible config bug kept killing my AI agents at boot. How I found it and built fixmcp, a doctor for MCP server configurations.">
-    <meta property="og:image" content="https://www.damisile.name.ng/cover%20images/fixmcp-linkedin.png">
-    <meta property="article:published_time" content="2026-10-13">
+    <meta property="og:title" content="Architecting a Production Paystack Provider: Webhooks, Verification, and Edge Cases">
+    <meta property="og:description" content="Lessons from building 7,800+ lines of production TypeScript across 43 commits for InsForge PR #1965: raw-body HMAC SHA-512 verification, idempotent webhooks, refunds, and transfers.">
+    <meta property="og:image" content="https://www.damisile.name.ng/resources/og-image.jpg">
+    <meta property="article:published_time" content="2026-12-15">
     <meta property="article:author" content="Ayoola Damisile">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- BlogPosting schema: feeds Google Creator Profile + Knowledge Graph -->
+    <!-- BlogPosting schema -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "BlogPosting",
       "@id": "https://www.damisile.name.ng/blog-paystack-provider-architecture",
       "mainEntityOfPage": "https://www.damisile.name.ng/blog-paystack-provider-architecture",
-      "headline": "How npx @latest Was Silently Killing My MCP Servers",
-      "description": "One invisible config bug kept killing my AI agents at boot. How I found it and built fixmcp, a doctor for MCP server configurations.",
-      "image": "https://www.damisile.name.ng/cover%20images/fixmcp-linkedin.png",
-      "datePublished": "2026-10-13",
-      "dateModified": "2026-10-26T12:00:00+01:00",
+      "headline": "Architecting a Production Paystack Provider: Webhooks, Verification, and Edge Cases",
+      "description": "Lessons from building 7,800+ lines of production TypeScript across 43 commits for InsForge PR #1965: raw-body HMAC SHA-512 verification, idempotent webhooks, refunds, and transfers.",
+      "image": "https://www.damisile.name.ng/resources/og-image.jpg",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15T12:00:00+01:00",
       "inLanguage": "en",
       "author": {
         "@type": "Person",
         "@id": "https://www.damisile.name.ng/#person",
         "name": "Ayoola Damisile",
-        "url": "https://www.damisile.name.ng/",
-        "sameAs": [
-          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
-          "https://www.wikidata.org/wiki/Q141703795"
-        ]
+        "url": "https://www.damisile.name.ng/"
       },
       "publisher": {
         "@type": "Person",
         "@id": "https://www.damisile.name.ng/#person",
         "name": "Ayoola Damisile",
-        "url": "https://www.damisile.name.ng/",
-        "sameAs": [
-          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
-          "https://www.wikidata.org/wiki/Q141703795"
-        ]
+        "url": "https://www.damisile.name.ng/"
       }
     }
     </script>
@@ -137,7 +129,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "How npx @latest Was Silently Killing My MCP Servers",
+      "name": "Architecting a Production Paystack Provider: Webhooks, Verification, and Edge Cases",
       "item": "https://www.damisile.name.ng/blog-paystack-provider-architecture"
     }
   ]
