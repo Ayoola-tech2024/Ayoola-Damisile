@@ -19,7 +19,7 @@
 
   <!-- Title & Subtitle -->
   <text x="500" y="45" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" letter-spacing="-0.3">Enterprise Google Cloud &amp; Edge FinTech Architecture</text>
-  <text x="500" y="70" text-anchor="middle" fill="#8B949E" font-size="13">Architect: Ayoola Damisile · Google Knowledge Graph: /g/11ynvpcp11 · BuySolar.ng CAC: 8168912</text>
+  <text x="500" y="70" text-anchor="middle" fill="#8B949E" font-size="13">Architect: Ayoola Damisile · BuySolar.ng CAC: 8168912</text>
 
   <!-- Group 1: Ingestion & Edge Security -->
   <rect x="40" y="100" width="260" height="460" rx="12" fill="url(#cardGrad)" stroke="#30363D" stroke-width="1.5" filter="url(#shadow)"/>
