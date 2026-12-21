@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail - Ayoola Damisile</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="resources/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="resources/favicon-16x16.png">
+    <link rel="icon" type="image/png" href="resources/favicon.png">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="resources/apple-touch-icon.png">
+    <meta name="description" content="What actually changed in the 2026-07-28 stateless MCP spec, plus real production code and honest rough edges from LinkTrail's zero-dependency /api/mcp server on Next.js and Neon.">
+    <link rel="canonical" href="https://www.damisile.name.ng/blog-stateless-mcp-linktrail">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.damisile.name.ng/blog-stateless-mcp-linktrail">
+    <meta property="og:title" content="Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail">
+    <meta property="og:description" content="What actually changed in the 2026-07-28 stateless MCP spec, plus real production code and honest rough edges from LinkTrail's zero-dependency /api/mcp server on Next.js and Neon.">
+    <meta property="og:image" content="https://www.damisile.name.ng/cover%20images/stateless-mcp-linktrail.jpg">
+    <meta property="article:published_time" content="2026-12-19">
+    <meta property="article:author" content="Ayoola Damisile">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail">
+    <meta name="twitter:description" content="What actually changed in the 2026-07-28 stateless MCP spec, plus real production code and honest rough edges from LinkTrail's zero-dependency /api/mcp server.">
+    <meta name="twitter:image" content="https://www.damisile.name.ng/cover%20images/stateless-mcp-linktrail.jpg">
+
+    <!-- BlogPosting schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "@id": "https://www.damisile.name.ng/blog-stateless-mcp-linktrail",
+      "mainEntityOfPage": "https://www.damisile.name.ng/blog-stateless-mcp-linktrail",
+      "headline": "Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail",
+      "description": "What actually changed in the 2026-07-28 stateless MCP spec, plus real production code and honest rough edges from LinkTrail's zero-dependency /api/mcp server on Next.js and Neon.",
+      "image": "https://www.damisile.name.ng/cover%20images/stateless-mcp-linktrail.jpg",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19T13:45:00Z",
+      "inLanguage": "en",
+      "author": {
+        "@type": "Person",
+        "@id": "https://www.damisile.name.ng/#person",
+        "name": "Ayoola Damisile",
+        "url": "https://www.damisile.name.ng/",
+        "sameAs": [
+          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
+          "https://www.wikidata.org/wiki/Q141703795"
+        ]
+      },
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://www.damisile.name.ng/#person",
+        "name": "Ayoola Damisile",
+        "url": "https://www.damisile.name.ng/",
+        "sameAs": [
+          "https://www.google.com/search?kgmid=/g/11ynvpcp11",
+          "https://www.wikidata.org/wiki/Q141703795"
+        ]
+      }
+    }
+    </script>
+
+    <!-- BreadcrumbList schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://www.damisile.name.ng/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Essays",
+          "item": "https://www.damisile.name.ng/blog"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Stateless MCP (2026-07-28 Spec) in Practice",
+          "item": "https://www.damisile.name.ng/blog-stateless-mcp-linktrail"
+        }
+      ]
+    }
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <link rel="stylesheet" href="resources/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        .dark body {
+            background-color: #08080a;
+            color: #f4f4f5;
+        }
+        .light body {
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+        pre, code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .bento-card {
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .dark .bento-card {
+            background-color: #101014;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .bento-card {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .article-body h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 2.25rem;
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.02em;
+            color: var(--tw-prose-headings, inherit);
+        }
+        .dark .article-body h2 {
+            color: #ffffff;
+        }
+        .article-body h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-top: 1.75rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+        .dark .article-body h3 {
+            color: #e4e4e7;
+        }
+        .article-body p {
+            margin-bottom: 1.25rem;
+            line-height: 1.75;
+        }
+        .article-body pre {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            color: #c9d1d9;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .article-body code:not(pre code) {
+            background-color: rgba(110, 118, 129, 0.2);
+            padding: 0.2em 0.4em;
+            border-radius: 6px;
+            font-size: 85%;
+        }
+        .dark .article-body code:not(pre code) {
+            color: #58a6ff;
+        }
+        .dark .article-body a {
+            color: #22d3ee;
+        }
+        .light .article-body a {
+            color: #0e7490;
+        }
+        .article-body ul, .article-body ol {
+            margin-bottom: 1.25rem;
+            padding-left: 1.5rem;
+        }
+        .article-body ul {
+            list-style-type: disc;
+        }
+        .article-body ol {
+            list-style-type: decimal;
+        }
+        .article-body li {
+            margin-bottom: 0.5rem;
+            line-height: 1.65;
+        }
+        .callout-box {
+            background: rgba(56, 189, 248, 0.08);
+            border-left: 4px solid #38bdf8;
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .warning-box {
+            background: rgba(244, 63, 94, 0.08);
+            border-left: 4px solid #f43f5e;
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.5rem 0.5rem 0;
+            margin: 1.5rem 0;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+    </style>
+    <meta name="theme-color" content="#08080a">
+  <script src="https://linktrail.damisile.name.ng/s.js?k=1d1c4340-f00e-426b-9c14-724decf8b62c" defer></script>
+</head>
+<body class="antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-black dark:bg-[#08080a] bg-white dark:text-zinc-300 text-zinc-700">
+
+    <!-- Header Navigation -->
+    <header class="fixed top-0 left-0 right-0 z-50 dark:bg-[#08080a]/90 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 border-zinc-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="font-bold tracking-tight text-lg dark:text-white text-zinc-900 hover:opacity-80 transition-opacity flex items-center gap-2 min-w-0">
+                <span class="w-8 h-8 rounded-lg bg-zinc-900 dark:bg-white dark:text-black text-white font-mono font-bold text-xs flex items-center justify-center">AD</span>
+                <span class="hidden sm:inline">Ayoola Damisile</span>
+                <span class="sm:hidden">Ayoola</span>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-medium dark:text-zinc-400 text-zinc-600">
+                <a href="/#home" class="hover:underline">Home</a>
+                <a href="/#open-source" class="hover:underline">Open Source</a>
+                <a href="/projects" class="hover:underline">Projects Catalog</a>
+                <a href="/blog" class="dark:text-white text-zinc-900 font-semibold">Blog</a>
+                <a href="/music" class="hover:underline">Music & Training</a>
+                <a href="/#contact" class="hover:underline">Contact</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button class="theme-toggle-btn w-9 h-9 rounded-lg dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 flex items-center justify-center transition-all" title="Toggle Theme">
+                    <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
+                </button>
+                <a href="https://github.com/Ayoola-tech2024" target="_blank" rel="noopener noreferrer" class="dark:text-zinc-400 text-zinc-600 text-lg p-1">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+            </div>
+
+            <button id="mobile-menu-btn" class="lg:hidden dark:text-zinc-400 text-zinc-600 p-2 shrink-0">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden dark:bg-[#08080a] bg-white border-b dark:border-zinc-800 border-zinc-200 px-6 py-4 space-y-3 text-sm dark:text-zinc-300 text-zinc-700">
+            <a href="/#home" class="block">Home</a>
+            <a href="/#open-source" class="block">Open Source</a>
+            <a href="/projects" class="block">Projects Catalog</a>
+            <a href="/blog" class="block font-semibold">Blog</a>
+            <a href="/music" class="block">Music & Training</a>
+            <a href="/#contact" class="block">Contact</a>
+        </div>
+    </header>
+
+    <!-- ARTICLE -->
+    <main class="pt-28 pb-20 px-4 sm:px-6 max-w-3xl mx-auto">
+
+        <!-- Breadcrumb Navigation -->
+        <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-mono dark:text-zinc-400 text-zinc-600 mb-6 flex-wrap">
+            <i class="fa-solid fa-folder-tree text-amber-500 text-[11px]"></i>
+            <a href="/" class="hover:underline dark:text-zinc-400 text-zinc-500">Home</a> <span class="text-zinc-600 dark:text-zinc-500">/</span> <a href="/blog" class="hover:underline dark:text-zinc-400 text-zinc-500">Essays</a> <span class="text-zinc-600 dark:text-zinc-500">/</span> <span class="dark:text-zinc-200 text-zinc-900 font-medium truncate max-w-xs" aria-current="page">Stateless MCP in Practice</span>
+        </nav>
+        <a href="/blog" class="text-xs font-mono dark:text-zinc-400 text-zinc-600 hover:underline">← All essays</a>
+
+        <div class="mt-4 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full dark:bg-zinc-900 bg-zinc-100 border dark:border-zinc-800 border-zinc-300 text-xs font-mono dark:text-zinc-300 text-zinc-700">
+                <i class="fa-solid fa-server text-cyan-400"></i> MCP Architecture
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-extrabold dark:text-white text-zinc-900 tracking-tight leading-tight">
+                Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail
+            </h1>
+
+            <p class="text-sm font-mono dark:text-zinc-400 text-zinc-600">
+                By <a href="/" class="underline">Ayoola Damisile</a> · Software engineer and classical pianist · 19 Dec 2026 · 8 min read
+            </p>
+
+            <figure class="mt-4">
+                <div class="rounded-2xl overflow-hidden border dark:border-zinc-800 border-zinc-300">
+                    <img src="cover images/stateless-mcp-linktrail.jpg" alt="Stateless MCP 2026-07-28 architecture and LinkTrail API handler" class="w-full object-cover" decoding="async" fetchpriority="high">
+                </div>
+                <figcaption class="mt-2 text-xs font-mono dark:text-zinc-500 text-zinc-500">
+                    Image: <a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer" class="underline">Model Context Protocol</a>
+                </figcaption>
+            </figure>
+        </div>
+
+        <article class="article-body dark:text-zinc-300 text-zinc-700 text-base mt-6 break-words">
+            <p>Stateful remote MCP servers fall apart fast on serverless platforms. A client calls <code>initialize</code>, gets a session ID pinned to container A, and two seconds later the load balancer routes <code>tools/call</code> to container B. Container B has never heard of that session. You end up adding sticky routing or Redis session stores just to answer a JSON-RPC call.</p>
+
+            <p>That mismatch is why the <strong>2026-07-28</strong> Model Context Protocol revision finally dropped mandatory server-side sessions. When I built the remote MCP endpoint for <strong>LinkTrail</strong> (<code>/api/mcp</code>), I skipped session state from day one and hand-rolled a single stateless Next.js route handler instead of pulling in <code>@modelcontextprotocol/sdk</code>.</p>
+
+            <p>Going back through the actual LinkTrail repo alongside the 2026-07-28 spec makes two things obvious: the stateless request model works really well in production, and the small places where your code quietly drifts from the spec (or sneaks state back in) are where the real bugs hide.</p>
+
+            <p>If you are still sorting out where MCP ends and agent-to-agent messaging begins, I wrote a companion breakdown in <a href="/blog-a2a-protocol" class="underline">Agent2Agent (A2A) vs MCP</a>. This post stays strictly inside MCP: what changed in the July 2026 spec, how LinkTrail actually handles requests today, and what I still need to clean up.</p>
+
+            <h2>1. What Actually Changed in the 2026-07-28 MCP Spec</h2>
+
+            <p>First, skip the "MCP 2.0" headline. The protocol is date-versioned, not major-versioned: <code>2024-11-05</code> moved to <code>2025-03-26</code>, <code>2025-06-18</code>, <code>2025-11-25</code>, and now <strong><code>2026-07-28</code></strong>. Anthropic released MCP in November 2024 and donated it to the <strong>Agentic AI Foundation (AAIF)</strong> in December 2025. The <code>2026-07-28</code> release candidate landed on May 21, 2026 for a 10-week validation window, and the final spec shipped on July 28, 2026 alongside Python SDK <code>mcp 2.0.0</code>, Claude support, and more than 950 reachable MCP servers.</p>
+
+            <p>Later in 2026, Python SDK <code>mcp 2.3.0</code> arrived on October 2 with OpenTelemetry middleware turned on by default (while legacy <code>1.30.0</code> from September 7 stayed on maintenance). On November 24, 2026, Anthropic also put Skills over MCP into public beta in Claude and Claude Code.</p>
+
+            <p>Here are the concrete changes in <code>2026-07-28</code> that matter if you run remote HTTP servers:</p>
+
+            <ul>
+                <li><strong>Stateless core (<code>SEP-2575</code>, <code>SEP-2567</code>):</strong> Removes the mandatory <code>initialize</code> handshake and the <code>Mcp-Session-Id</code> header. Every request is self-describing and self-contained. Plain round-robin load balancing and serverless deployments work without sticky sessions. When state genuinely needs to cross calls, tools return opaque state handles and accept them back as arguments.</li>
+                <li><strong>HTTP routing headers (<code>SEP-2243</code>):</strong> Streamable HTTP <code>POST</code> requests include <code>Mcp-Method</code> and <code>Mcp-Name</code> headers (plus optional <code>x-mcp-header</code> parameter mirroring). API gateways, WAFs, and rate limiters can route or meter calls without parsing JSON-RPC bodies.</li>
+                <li><strong>Cache hints (<code>SEP-2549</code>):</strong> <code>server/discover</code>, list methods, and <code>resources/read</code> can return <code>ttlMs</code> and <code>cacheScope</code> (<code>"public"</code> or <code>"private"</code>). Keeping tool order deterministic also helps keep LLM prompt caches warm.</li>
+                <li><strong>Multi round-trip requests (<code>SEP-2322</code>):</strong> Replaces server-initiated callbacks to the client, removing the need for a persistent back-channel.</li>
+                <li><strong>One notification stream:</strong> <code>subscriptions/listen</code> replaces the old HTTP <code>GET</code> endpoint and <code>resources/subscribe</code>. SSE stream resumability via <code>Last-Event-ID</code> is removed, so tools need to stay safe and idempotent on retry.</li>
+                <li><strong>Tracing (<code>SEP-414</code>):</strong> Documents W3C trace context propagation inside <code>_meta</code>.</li>
+                <li><strong>Extensions framework:</strong> Formalizes <strong>Tasks</strong> (long-running jobs), <strong>MCP Apps</strong> (server-rendered UIs), <strong>Skills</strong> (<code>skill://</code> URIs, <code>skills/list</code>, <code>skills/get</code>, and SHA-256 manifest verification), and <strong>Enterprise-Managed Authorization</strong> for central IdP control.</li>
+                <li><strong>OAuth hardening:</strong> Clients must validate the <code>iss</code> parameter (<strong>RFC 9207</strong>, <code>SEP-2468</code>) and bind stored credentials to the issuer (<code>SEP-2352</code>). Dynamic Client Registration (DCR) is deprecated in favor of <strong>Client ID Metadata Documents (CIMD)</strong>, building on OAuth 2.1, RFC 8707 resource indicators, PKCE, and OIDC discovery.</li>
+                <li><strong>Formal deprecation policy (<code>SEP-2596</code>):</strong> Deprecated features stay working for at least 12 months with a public registry.</li>
+            </ul>
+
+            <div class="callout-box dark:text-zinc-200 text-zinc-800">
+                <strong>Dual-era reality check:</strong><br>
+                If you use an official SDK like Python <code>mcp 2.3.0</code>, servers still speak stateful sessions to 2025-era clients by default. Only the <code>2026-07-28</code> path is stateless. Keep session affinity turned on for legacy clients until they upgrade, and if you use multi round-trip flows behind a load balancer, share the same <code>requestState</code> signing keys across replicas.
+            </div>
+
+            <h2>2. Inside LinkTrail's Hand-Rolled <code>/api/mcp</code> Endpoint</h2>
+
+            <p>LinkTrail runs on Next.js <code>16.5.3</code>, React <code>19.3.1</code>, <code>@neondatabase/serverless</code> <code>1.2.2</code>, and <code>zod</code> <code>4.6.7</code>. There is no <code>@modelcontextprotocol/sdk</code> in <code>package.json</code>. The entire Streamable HTTP JSON-RPC 2.0 server lives in a single 998-line file: <code>app/api/mcp/route.ts</code>.</p>
+
+            <p>Skipping the SDK kept cold starts small and meant zero hidden session assumptions. It exports three HTTP handlers: <code>OPTIONS</code> (returning <code>204</code> with CORS headers), an unauthenticated <code>GET</code> handler that returns discovery JSON (server name, version, tool summary list, and <code>/llms.txt</code> link), and the stateless <code>POST</code> handler. There is no <code>DELETE</code> handler because there are no server-side sessions to tear down.</p>
+
+            <p>Database calls go through <code>neon(databaseUrl)</code> in <code>lib/db.ts</code>, which speaks HTTP instead of holding open a TCP connection pool per serverless container.</p>
+
+            <h3>Protocol metadata and CORS setup</h3>
+
+            <p>At the top of <code>app/api/mcp/route.ts</code>, the server metadata and CORS headers are defined as plain constants:</p>
+
+            <pre><code>const SERVER_INFO = {
+  name: "linktrail-mcp",
+  version: "1.1.0",
+};
+const PROTOCOL_VERSION = "2024-11-05";
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, Mcp-Session-Id",
+  "Access-Control-Max-Age": "86400",
+};</code></pre>
+
+            <p>I will come back to both <code>"2024-11-05"</code> and <code>Mcp-Session-Id</code> in Section 3, because seeing them side by side with the 2026-07-28 spec is a useful wake-up call.</p>
+
+            <h3>The stateless <code>POST</code> request pipeline</h3>
+
+            <p>Every incoming <code>POST</code> runs through the same flat sequence: IP rate limit, API key auth, per-key rate limit, JSON parsing, notification handling, and method dispatch. Every <code>tools/call</code> query is scoped straight to <code>auth.userId</code>.</p>
+
+            <pre><code>export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const ipRl = checkRateLimit(`mcp-ip:${ip}`, 60, 60_000);
+  if (!ipRl.allowed) {
+    return jsonRpcError(
+      null,
+      -32000,
+      "Rate limit exceeded. Maximum 60 requests per minute.",
+      429
+    );
+  }
+
+  const auth = await authenticateApiKey(request);
+  if (!auth) {
+    return jsonRpcError(
+      null,
+      -32001,
+      "Unauthorized. Provide a valid LinkTrail API key in 'Authorization: Bearer lt_live_...'.",
+      401
+    );
+  }
+
+  const keyRl = checkRateLimit(`mcp-key:${auth.keyId}`, 60, 60_000);
+  if (!keyRl.allowed) {
+    return jsonRpcError(
+      null,
+      -32000,
+      "Rate limit exceeded for this API key. Maximum 60 requests per minute.",
+      429
+    );
+  }
+
+  let body: JsonRpcRequest;
+  try {
+    body = (await request.json()) as JsonRpcRequest;
+  } catch {
+    return jsonRpcError(null, -32700, "Parse error: invalid JSON", 400);
+  }
+
+  const id = body.id ?? null;
+  const method = body.method;
+  if (!method) {
+    return jsonRpcError(id, -32600, "Invalid Request: missing method", 400);
+  }
+
+  // Notifications have no id and require 202 Accepted / empty body
+  if (method.startsWith("notifications/")) {
+    return new NextResponse(null, { status: 202, headers: CORS_HEADERS });
+  }
+
+  if (method === "initialize") {
+    return jsonRpcResult(id, {
+      protocolVersion: PROTOCOL_VERSION,
+      capabilities: { tools: {} },
+      serverInfo: SERVER_INFO,
+    });
+  }
+
+  if (method === "ping") return jsonRpcResult(id, {});
+  if (method === "tools/list") return jsonRpcResult(id, { tools: MCP_TOOLS });
+  // ... tools/call dispatches directly to Neon SQL scoped by auth.userId
+}</code></pre>
+
+            <p>Notice the dual error semantics. Transport, auth, rate-limit, and JSON parse errors return real HTTP status codes (<code>401</code>, <code>429</code>, <code>400</code>) with JSON-RPC error codes. Once a call reaches a tool, validation and domain errors (like a Postgres <code>23505</code> unique slug collision) return HTTP <code>200</code> with <code>isError: true</code> via <code>toolText(msg, true)</code>. That lets the calling model read what went wrong and retry with a different slug instead of crashing the turn. Unknown tools return JSON-RPC <code>-32601</code>, and unexpected exceptions log server-side and return a generic failure message so raw SQL errors never leak to the LLM.</p>
+
+            <h3>The 8 live tools</h3>
+
+            <p>Right now <code>MCP_TOOLS</code> in <code>app/api/mcp/route.ts</code> exposes eight tools, all tenant-isolated with <code>where user_id = ${uid}</code>:</p>
+
+            <ol>
+                <li><code>list_links</code>: Lists all Smart Links for the user with <code>human_clicks</code> counts.</li>
+                <li><code>create_link</code>: Creates a <code>/r/&lt;slug&gt;</code> link with destination URL, source tag, and click notification flag (handles Postgres <code>23505</code> duplicate slugs).</li>
+                <li><code>update_link</code>: Updates an existing link by <code>id</code> or <code>current_slug</code>.</li>
+                <li><code>delete_link</code>: Deletes a link by <code>slug</code> or <code>id</code>.</li>
+                <li><code>get_link_stats</code>: Per-link clicks, unique visitors, conversions, filtered bot count, top referrers, and top countries over <code>24h</code>, <code>7d</code>, <code>30d</code>, or <code>all</code>.</li>
+                <li><code>get_stats</code>: Workspace summary KPIs, top sources, and top pages.</li>
+                <li><code>get_ai_crawler_stats</code>: AEO/GEO crawler analytics queried from <code>public.crawler_events</code>.</li>
+                <li><code>get_recent_timelines</code>: Plain-English visitor session timelines stitched from up to 250 recent non-bot events (capped at 1 to 25 sessions).</li>
+            </ol>
+
+            <h3>SHA-256 Bearer auth with non-blocking <code>after()</code></h3>
+
+            <p>LinkTrail keys use an <code>lt_live_</code> prefix followed by 24 random bytes encoded as hex (192 bits of entropy, 56 characters total). Only the SHA-256 hash and a display prefix (<code>lt_live_xxxxxx...</code>) live in <code>public.api_keys</code>. The raw token is returned exactly once when you create it, and deleting a key in <code>DELETE /api/keys/[id]</code> revokes it immediately across every instance because there is no auth cache.</p>
+
+            <p>The one extra write on every call is bumping <code>last_used_at</code>. Doing that inline would slow down every MCP tool call by a round trip to Postgres. Wrapping it in Next.js <code>after()</code> pushes the write off the critical path (with a safe fallback if called outside a request scope):</p>
+
+            <pre><code>const API_KEY_PREFIX = "lt_live_";
+
+export function hashApiKey(rawKey: string): string {
+  return createHash("sha256").update(rawKey).digest("hex");
+}
+
+export function generateApiKey() {
+  const tokenPart = randomBytes(24).toString("hex");
+  const rawKey = `${API_KEY_PREFIX}${tokenPart}`;
+  const keyHash = hashApiKey(rawKey);
+  const keyPrefix = `${rawKey.slice(0, 14)}...`;
+  return { rawKey, keyHash, keyPrefix };
+}
+
+export async function authenticateApiKey(request: NextRequest) {
+  const authHeader = request.headers.get("authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+
+  const rawKey = authHeader.slice("Bearer ".length).trim();
+  if (!rawKey.startsWith(API_KEY_PREFIX) || rawKey.length < 24) return null;
+
+  const keyHash = hashApiKey(rawKey);
+  const sql = getDb();
+  const rows = (await sql`
+    select id, user_id
+    from public.api_keys
+    where key_hash = ${keyHash}
+    limit 1
+  `) as { id: string; user_id: string }[];
+
+  const match = rows[0];
+  if (!match) return null;
+
+  const updateLastUsed = () =>
+    sql`
+      update public.api_keys
+      set last_used_at = now()
+      where id = ${match.id}
+    `.catch(() => {});
+
+  try {
+    after(updateLastUsed);
+  } catch {
+    void updateLastUsed();
+  }
+
+  return { keyId: match.id, userId: match.user_id };
+}</code></pre>
+
+            <h3>Guarding against schema lag with <code>42P01</code></h3>
+
+            <p>When we added <code>get_ai_crawler_stats</code>, deployments and manual database migrations do not always finish in the same second. Instead of throwing a 500 if <code>public.crawler_events</code> has not been created yet, the route checks for Postgres error code <code>42P01</code> (undefined table) and returns a clear message:</p>
+
+            <pre><code>function isMissingTableError(err: unknown): boolean {
+  if (typeof err === "object" && err !== null && "code" in err) {
+    return String((err as { code?: unknown }).code) === "42P01";
+  }
+  return false;
+}</code></pre>
+
+            <p>It is a six-line helper, and it prevents a half-migrated environment from poisoning the entire tool response.</p>
+
+            <h2>3. Honest Rough Edges in the Codebase Today</h2>
+
+            <p>Writing about production code only helps if you admit what is messy. Auditing LinkTrail against the <code>2026-07-28</code> spec turned up six real gaps sitting in the repo right now:</p>
+
+            <div class="warning-box dark:text-zinc-200 text-zinc-800">
+                <strong>The hidden state trap in "stateless" apps:</strong><br>
+                <code>app/api/mcp/route.ts</code> holds zero session state, yet <code>lib/rate-limit.ts</code> stores rate-limit buckets in a module-level in-memory <code>Map</code> (with lazy pruning once it passes 5,000 entries). On serverless infrastructure, that only limits requests inside one warm isolate. A burst spread across multiple instances bypasses the 60-req/min cap until you move counters to a shared store like Redis or Upstash.
+            </div>
+
+            <ol>
+                <li><strong>Protocol version lag:</strong> <code>PROTOCOL_VERSION</code> in <code>app/api/mcp/route.ts</code> still returns <code>"2024-11-05"</code>. Clients that just send <code>POST</code> JSON-RPC work fine today, and skipping session IDs already matches the stateless model, but the advertised version string has not caught up to <code>2026-07-28</code> (and we do not yet read or enforce <code>Mcp-Method</code>/<code>Mcp-Name</code> headers or return <code>ttlMs</code>/<code>cacheScope</code> hints).</li>
+                <li><strong>Leftover <code>Mcp-Session-Id</code> header:</strong> <code>CORS_HEADERS</code> still allows <code>Mcp-Session-Id</code> even though the server never issues or reads one. Small artifact, easy to forget during a hand-rolled build.</li>
+                <li><strong>In-memory rate limiting:</strong> As noted above, <code>lib/rate-limit.ts</code> tracks per-isolate counts in a <code>Map</code> using <code>x-forwarded-for</code> or <code>x-real-ip</code>. Fine as a cheap speed bump for a single instance, not a real distributed limit.</li>
+                <li><strong>Docs and manifest drift:</strong> <code>public/llms.txt</code> and <code>public/llms-full.txt</code> only list <strong>5 tools</strong> (<code>list_links</code>, <code>create_link</code>, <code>delete_link</code>, <code>get_stats</code>, <code>get_recent_timelines</code>). Three shipped tools (<code>update_link</code>, <code>get_link_stats</code>, and <code>get_ai_crawler_stats</code>) are missing from both files. Generating those manifests from <code>MCP_TOOLS</code> fixes that class of drift permanently.</li>
+                <li><strong>No per-key read-only scopes yet:</strong> <code>public.api_keys</code> has no scope column. Any valid <code>lt_live_</code> key can invoke all eight tools, including <code>delete_link</code>. If you only want an agent checking analytics, you should be able to mint a read-only key.</li>
+                <li><strong>Client config fragmentation:</strong> Even with Streamable HTTP, every MCP client expects slightly different JSON. Looking at <code>components/McpPanel.tsx</code>, Cursor and Claude Desktop expect <code>"url"</code>, while Windsurf expects <code>"serverUrl"</code>. You end up maintaining separate copy-paste snippets just to connect to the same endpoint.</li>
+            </ol>
+
+            <h2>4. What to Borrow If You Ship Your Own</h2>
+
+            <p>You do not need to migrate everything on day one just to match the <code>2026-07-28</code> spec. Start with the architecture that keeps serverless deployments boring:</p>
+
+            <ul>
+                <li>Treat every <code>POST</code> as self-contained. Authenticate with a hashed Bearer token (or OAuth 2.1 with RFC 9207 <code>iss</code> checks and CIMD if you run multi-tenant third-party auth) and scope every SQL query directly to the caller's tenant ID.</li>
+                <li>Push non-critical telemetry like <code>last_used_at</code> updates into <code>after()</code> (or a background queue) so auth checks stay fast.</li>
+                <li>Keep rate limiting honest: if you run across multiple serverless instances, put counters in a shared store instead of a module-level <code>Map</code>.</li>
+                <li>Separate transport errors (HTTP <code>401</code>/<code>429</code>/<code>400</code>) from tool domain errors (<code>200</code> + <code>isError: true</code>) so models can recover cleanly from bad inputs.</li>
+                <li>Generate your <code>llms.txt</code> and tool docs from the exact same array your server dispatches from. Otherwise, they will drift the first week you ship new tools.</li>
+            </ul>
+
+            <p>Dropping mandatory sessions in <code>2026-07-28</code> made MCP match how modern HTTP APIs already work. Keep the server genuinely stateless, watch out for the sneaky state hiding in rate limiters and docs, and update your protocol headers on purpose instead of leaving 2024 constants sitting around.</p>
+
+            <h2>Sources & References</h2>
+            <ul>
+                <li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener noreferrer" class="underline">Model Context Protocol Blog: 2026-07-28 Spec Announcement</a></li>
+                <li><a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer" class="underline">Model Context Protocol Specification (2026-07-28)</a></li>
+                <li><a href="https://www.aicodex.to/articles/mcp-spec-2026-07-28" target="_blank" rel="noopener noreferrer" class="underline">AICodex: MCP Spec 2026-07-28 Breakdown (Aug 7, 2026)</a></li>
+                <li><a href="https://pub.towardsai.net/the-mcp-protocol-got-new-rules-in-2026-what-changed-and-what-it-unlocks-e54254c7682a" target="_blank" rel="noopener noreferrer" class="underline">Towards AI: The MCP Protocol Got New Rules in 2026 (Dec 16, 2026)</a></li>
+                <li><a href="/blog-a2a-protocol" class="underline">Ayoola Damisile: Agent2Agent (A2A) vs MCP</a></li>
+            </ul>
+        </article>
+
+        <!-- Author Card -->
+        <div class="mt-10 p-6 rounded-2xl bento-card flex flex-col sm:flex-row items-start gap-4">
+            <img src="resources/ayoola-damisile-frontend-developer.webp" alt="Ayoola Damisile" class="w-16 h-16 rounded-xl object-cover object-top" loading="lazy" decoding="async">
+            <div class="text-sm">
+                <p class="font-bold dark:text-white text-zinc-900">Ayoola Damisile</p>
+                <p class="dark:text-zinc-400 text-zinc-600 mt-1">Software engineer and classical pianist. Builder of LinkTrail, open-source author of <a href="https://www.npmjs.com/package/@damisile_ayoola/envvault" target="_blank" rel="noopener noreferrer" class="underline">envvault</a> and <a href="https://buysolar.ng" target="_blank" rel="noopener noreferrer" class="underline">BuySolar.ng</a>, and BIT student at FUTA.</p>
+                <div class="flex gap-4 mt-3 font-mono text-xs">
+                    <a href="https://github.com/Ayoola-tech2024" target="_blank" rel="noopener noreferrer" class="hover:underline"><i class="fa-brands fa-github"></i> GitHub</a>
+                    <a href="https://www.linkedin.com/in/damisile-ayoola-096a7b382" target="_blank" rel="noopener noreferrer" class="hover:underline"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
+                    <a href="https://x.com/damisiledev" target="_blank" rel="noopener noreferrer" class="hover:underline"><i class="fa-brands fa-x-twitter"></i> @damisiledev</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t dark:border-zinc-800/80 border-zinc-200 py-8 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+            <div>© 2026 Ayoola Damisile. All rights reserved.</div>
+            <div class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+                <a href="/blog" class="hover:underline">Blog</a>
+                <a href="https://github.com/Ayoola-tech2024" target="_blank" rel="noopener noreferrer" class="hover:underline">GitHub</a>
+                <a href="https://www.linkedin.com/in/damisile-ayoola-096a7b382" target="_blank" rel="noopener noreferrer" class="hover:underline">LinkedIn</a>
+                <a href="/#contact" class="hover:underline">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+    <script src="js/blog-tts.js" defer></script>
+</body>
+</html>

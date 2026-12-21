@@ -8,6 +8,11 @@ Ayoola Damisile (also: Damisile Ayoola, Ayoola Damisile Ayooluwa) is a Nigerian 
 ## Key pages
 - Home / entity hub: https://www.damisile.name.ng/
 - Essays: https://www.damisile.name.ng/blog
+  - Stateless MCP (2026-07-28 Spec) in Practice: Lessons from Shipping LinkTrail: https://www.damisile.name.ng/blog-stateless-mcp-linktrail
+  - How One Unsafe Reflection Bug in ServiceNow AI Platform Opens the Whole Instance: https://www.damisile.name.ng/blog-servicenow-ai-platform-cve-2026-138442
+  - 6 Hours, 3 IPs, and a Public PoC: Lessons from the Suspected AI Agent Attack on NetScaler: https://www.damisile.name.ng/blog-citrix-netscaler-ai-agent-cve-2026-141110
+  - Why Approving API Keys by Service Name Broke Docker Sandboxes (CVE-2026-136998): https://www.damisile.name.ng/blog-docker-sandboxes-key-leak-cve-2026-136998
+  - What Builders Should Actually Change After the December 2026 Post-Quantum Warning: https://www.damisile.name.ng/blog-post-quantum-encryption-dec-2026
   - Inside the Agent-to-Agent (A2A) Protocol: How Agents Actually Talk, Delegate, and Fail: https://www.damisile.name.ng/blog-a2a-protocol
   - How OpenAI Skydive Works — And the Security Surface of 300 Clicks a Minute: https://www.damisile.name.ng/blog-skydive-architecture
   - Engineering Without Local Hardware: My Cloud-First Agentic Workflow: https://www.damisile.name.ng/blog-cloud-first-workflow
