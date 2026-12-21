@@ -18,7 +18,7 @@
   </defs>
 
   <!-- Title & Subtitle -->
-  <text x="500" y="45" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" letter-spacing="-0.3">Enterprise Google Cloud &amp; Edge FinTech Architecture</text>
+  <text x="500" y="45" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" letter-spacing="-0.3">Google Cloud &amp; Edge FinTech Architecture</text>
   <text x="500" y="70" text-anchor="middle" fill="#8B949E" font-size="13">Architect: Ayoola Damisile · BuySolar.ng CAC: 8168912</text>
 
   <!-- Group 1: Ingestion & Edge Security -->
@@ -114,5 +114,5 @@
 
   <!-- Footer Stats -->
   <rect x="40" y="575" width="920" height="30" rx="6" fill="#161b22"/>
-  <text x="60" y="595" fill="#8B949E" font-size="11">P95 Latency: &lt;800ms · Availability: 99.99% · Infrastructure TCO Reduction: -73% · Zero Double-Allocation Race Conditions</text>
+  <text x="60" y="595" fill="#8B949E" font-size="11">P95 Latency: &lt;800ms · Resilience: Circuit-Breaker Failover · Infrastructure TCO Reduction: -73% · Zero Double-Allocation Race Conditions</text>
 </svg>
